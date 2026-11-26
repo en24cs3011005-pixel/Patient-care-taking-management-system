@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediKiosk | Patient Case-Taking Software</title>
+<style>
+:root{--navy:#17324d;--teal:#087f8c;--mint:#e8f5f3;--bg:#f3f7fa;--ink:#263746;--muted:#647586;--line:#dce5eb;--white:#fff;--warn:#fff3d6;--danger:#fde8e7}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:700;letter-spacing:.3px}.brand small{display:block;font-size:11px;font-weight:400;color:#c9dce8;margin-top:4px}
+header select{padding:10px;border-radius:8px;border:0}
+main{max-width:1180px;margin:26px auto;padding:0 18px}
+.hero{background:linear-gradient(120deg,#e5f4f4,#fff);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:20px}
+.hero h1{margin:0 0 8px;color:var(--navy);font-size:27px}.hero p{margin:0;color:var(--muted);line-height:1.5}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{border:1px solid var(--line);background:white;color:var(--navy);padding:11px 16px;border-radius:9px;cursor:pointer;font-weight:600}
+.tab.active{background:var(--teal);color:white;border-color:var(--teal)}
+.panel{display:none;background:white;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 5px 20px #1b39500a}
+.panel.active{display:block}.panel h2{margin:0 0 7px;color:var(--navy)}.hint{color:var(--muted);font-size:13px;margin:0 0 18px;line-height:1.45}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:700;color:#405466}
+input,select,textarea{font:inherit;border:1px solid #cdd9e1;border-radius:8px;padding:11px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:88px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid #b5e3e4;border-color:var(--teal)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button.primary,button.secondary{border:0;border-radius:9px;padding:11px 17px;font-weight:700;cursor:pointer}
+.primary{background:var(--teal);color:white}.secondary{background:#eaf0f4;color:var(--navy)}
+.note{padding:12px 14px;border-radius:9px;background:var(--mint);color:#24545b;font-size:13px;line-height:1.5;margin:14px 0}
+.warning{padding:13px 15px;border-radius:9px;background:var(--warn);border:1px solid #f0d58b;color:#76520c;margin:14px 0;line-height:1.5}
+.danger{padding:13px 15px;border-radius:9px;background:var(--danger);border:1px solid #efb9b5;color:#8b2520;margin:14px 0;line-height:1.5;display:none}
+.check{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.5;margin-top:14px}.check input{width:auto;margin-top:2px}
+.summary{background:#f7fafc;border:1px dashed #a9bdca;border-radius:10px;padding:16px;white-space:pre-wrap;line-height:1.55;min-height:100px}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.stat{background:#f4f8fa;border:1px solid var(--line);padding:15px;border-radius:10px}.stat b{display:block;color:var(--teal);font-size:24px}.stat span{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.statrow{grid-template-columns:1fr}.hero h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">MediKiosk <small>Patient Case-Taking Software · Frontend Prototype</small></div>
+  <div>
+    <label for="role" style="color:white;margin-right:8px">View as</label>
+    <select id="role" aria-label="Choose user role">
+      <option>Patient</option><option>Doctor</option><option>Hospital Administrator</option>
+    </select>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <h1>Welcome to MediKiosk</h1>
+    <p>A simple digital interface to collect patient history, list medical documents and prepare a structured summary for a doctor. This is a classroom demonstration prototype.</p>
+  </section>
+
+  <nav class="tabs" aria-label="Main sections">
+    <button class="tab active" data-panel="patientPanel">Patient History</button>
+    <button class="tab" data-panel="documentsPanel">Medical Documents</button>
+    <button class="tab" data-panel="doctorPanel">Doctor Summary</button>
+    <button class="tab" data-panel="adminPanel">Admin Dashboard</button>
+  </nav>
+
+  <section id="patientPanel" class="panel active">
+    <h2>Patient Registration & History</h2>
+    <p class="hint">Enter sample information for your project demonstration. Do not enter real patient or sensitive medical information in this prototype.</p>
+    <form id="patientForm">
+      <div class="grid">
+        <div class="field"><label for="patientName">Patient name *</label><input id="patientName" required placeholder="Enter patient name"></div>
+        <div class="field"><label for="patientAge">Age *</label><input id="patientAge" type="number" min="0" max="120" required placeholder="Age"></div>
+        <div class="field"><label for="patientId">Patient / ABHA ID (demo only)</label><input id="patientId" placeholder="Enter demo ID"></div>
+        <div class="field"><label for="language">Preferred language</label><select id="language"><option>English</option><option>Hindi</option><option>Marathi</option><option>Gujarati</option><option>Tamil</option><option>Other</option></select></div>
+        <div class="field full"><label for="complaint">Chief complaint *</label><textarea id="complaint" required placeholder="Describe the main reason for the visit"></textarea></div>
+        <div class="field full"><label for="presentHistory">History of present illness</label><textarea id="presentHistory" placeholder="When did it start? How has it changed?"></textarea></div>
+        <div class="field"><label for="pastHistory">Past medical history</label><textarea id="pastHistory" placeholder="Previous illnesses or hospital visits"></textarea></div>
+        <div class="field"><label for="medicines">Current medicines</label><textarea id="medicines" placeholder="List medicines, if any"></textarea></div>
+        <div class="field"><label for="allergies">Known allergies</label><textarea id="allergies" placeholder="Mention known allergies or write 'Not known'"></textarea></div>
+        <div class="field"><label for="familyHistory">Family history</label><textarea id="familyHistory" placeholder="Relevant family medical history"></textarea></div>
+        <div class="field full"><label for="ayush">AYUSH assessment notes (optional)</label><textarea id="ayush" placeholder="Optional notes such as Prakriti or other assessment details"></textarea></div>
+      </div>
+      <div class="danger" id="redFlag">Potential urgent symptom words were entered. This demo cannot assess emergencies. Please alert hospital staff immediately if someone may need urgent medical attention.</div>
+      <label class="check"><input type="checkbox" id="consent"> I confirm this is sample/demo information and consent to generate a summary on this page.</label>
+      <div class="actions">
+        <button class="primary" type="submit">Generate Clinical Summary</button>
+        <button class="secondary" type="reset">Clear Form</button>
+        <button class="secondary" type="button" id="voiceBtn">🎙 Voice Input (if supported)</button>
+      </div>
+      <div class="note">Voice input uses the browser's speech-recognition feature when available. It may not work in every browser or language. You can always type instead.</div>
+    </form>
+  </section>
+
+  <section id="documentsPanel" class="panel">
+    <h2>Medical Document Upload</h2>
+    <p class="hint">Select sample prescriptions, laboratory reports or discharge summaries to demonstrate the upload interface.</p>
+    <div class="field"><label for="documents">Choose document(s)</label><input id="documents" type="file" multiple accept=".pdf,.png,.jpg,.jpeg"></div>
+    <div class="actions"><button class="primary" id="listFiles" type="button">Show Selected Documents</button></div>
+    <div id="fileList" class="note">No documents selected.</div>
+    <div class="warning"><b>Prototype limitation:</b> Files are only listed in this browser page. They are not uploaded to a server, stored, OCR-scanned or sent to a doctor. OCR and AI summary require backend services and appropriate security controls.</div>
+  </section>
+
+  <section id="doctorPanel" class="panel">
+    <h2>Doctor View — Structured Clinical Summary</h2>
+    <p class="hint">The summary below is assembled from the fields entered in the Patient History tab. It is not an AI diagnosis or a substitute for clinical review.</p>
+    <div id="clinicalSummary" class="summary">No summary generated yet. Complete the patient history form and select “Generate Clinical Summary”.</div>
+    <div class="actions">
+      <button class="primary" type="button" id="copySummary">Copy Summary</button>
+      <button class="secondary" type="button" id="printSummary">Print Summary</button>
+    </div>
+    <div class="note">Doctor must verify all patient-provided information and make clinical decisions independently.</div>
+  </section>
+
+  <section id="adminPanel" class="panel">
+    <h2>Hospital Administrator Dashboard</h2>
+    <p class="hint">Illustrative dashboard for the design-stage project. The figures below are sample values, not live hospital data.</p>
+    <div class="statrow">
+      <div class="stat"><b id="patientsCount">0</b><span>Demo patient summaries created in this session</span></div>
+      <div class="stat"><b id="docsCount">0</b><span>Documents selected (not uploaded)</span></div>
+      <div class="stat"><b>3</b><span>Example user roles</span></div>
+    </div>
+    <div class="note"><b>Admin functions planned:</b> user and role management, kiosk usage monitoring, patient-flow overview, consultation statistics and system-health monitoring.</div>
+    <div class="warning">A real deployment needs authentication, role-based authorization, encrypted storage, audit logs, backups, consent handling and applicable healthcare/privacy compliance. This frontend alone does not provide these protections.</div>
+  </section>
+</main>
+<footer>MediKiosk · Software Engineering Project · Frontend-only classroom prototype</footer>
+
+<script>
+const tabs = document.querySelectorAll(".tab");
+const panels = document.querySelectorAll(".panel");
+tabs.forEach(tab => tab.addEventListener("click", () => {
+  tabs.forEach(t => t.classList.remove("active"));
+  panels.forEach(p => p.classList.remove("active"));
+  tab.classList.add("active");
+  document.getElementById(tab.dataset.panel).classList.add("active");
+}));
+
+let summaryCount = 0;
+const form = document.getElementById("patientForm");
+const summaryBox = document.getElementById("clinicalSummary");
+const redFlag = document.getElementById("redFlag");
+
+function value(id){ return document.getElementById(id).value.trim() || "Not provided"; }
+
+form.addEventListener("submit", function(event){
+  event.preventDefault();
+  if(!document.getElementById("consent").checked){
+    alert("Please confirm the demo consent checkbox before generating the summary.");
+    return;
+  }
+  const complaint = value("complaint").toLowerCase();
+  const urgentWords = ["chest pain","difficulty breathing","breathing difficulty","unconscious","severe bleeding"];
+  const possibleAlert = urgentWords.some(word => complaint.includes(word));
+  redFlag.style.display = possibleAlert ? "block" : "none";
+
+  const report =
+`MEDIKIOSK — PATIENT CASE SUMMARY (DEMO)
+Patient name: ${value("patientName")}
+Age: ${value("patientAge")}
+Patient / ABHA ID: ${value("patientId")}
+Preferred language: ${value("language")}
+
+CHIEF COMPLAINT
+${value("complaint")}
+
+HISTORY OF PRESENT ILLNESS
+${value("presentHistory")}
+
+PAST MEDICAL HISTORY
+${value("pastHistory")}
+
+CURRENT MEDICINES
+${value("medicines")}
+
+KNOWN ALLERGIES
+${value("allergies")}
+
+FAMILY HISTORY
+${value("familyHistory")}
+
+AYUSH ASSESSMENT NOTES
+${value("ayush")}
+
+Review status: Pending doctor verification.
+Note: This is a formatted summary of user-entered demo data, not a diagnosis.`;
+  summaryBox.textContent = report;
+  summaryCount++;
+  document.getElementById("patientsCount").textContent = summaryCount;
+  document.querySelector('[data-panel="doctorPanel"]').click();
+});
+
+form.addEventListener("reset", () => {
+  redFlag.style.display = "none";
+});
+
+document.getElementById("listFiles").addEventListener("click", () => {
+  const files = [...document.getElementById("documents").files];
+  const box = document.getElementById("fileList");
+  document.getElementById("docsCount").textContent = files.length;
+  box.textContent = files.length ? "Selected files:\n" + files.map(f => "• " + f.name + " (" + Math.ceil(f.size/1024) + " KB)").join("\n") : "No documents selected.";
+});
+
+document.getElementById("copySummary").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(summaryBox.textContent); alert("Summary copied."); }
+  catch(e) { alert("Clipboard access is unavailable. Select and copy the summary manually."); }
+});
+document.getElementById("printSummary").addEventListener("click", () => {
+  const w = window.open("", "_blank");
+  if(!w){ alert("Please allow pop-ups to print the summary."); return; }
+  w.document.write("<pre style='font:14px Arial;white-space:pre-wrap'>" +
+    summaryBox.textContent.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])) +
+    "</pre>");
+  w.document.close(); w.print();
+});
+
+// Optional browser speech-to-text for the chief complaint field.
+document.getElementById("voiceBtn").addEventListener("click", () => {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition){ alert("Speech recognition is not supported in this browser. Please type your response."); return; }
+  const recognition = new SpeechRecognition();
+  recognition.lang = document.getElementById("language").value === "Hindi" ? "hi-IN" :
+                     document.getElementById("language").value === "Marathi" ? "mr-IN" :
+                     document.getElementById("language").value === "Gujarati" ? "gu-IN" : "en-IN";
+  recognition.interimResults = false;
+  recognition.onresult = event => {
+    const spoken = event.results[0][0].transcript;
+    const box = document.getElementById("complaint");
+    box.value = (box.value ? box.value + " " : "") + spoken;
+  };
+  recognition.onerror = () => alert("Voice input could not be completed. Please type your response.");
+  recognition.start();
+});
+</script>
+</body>
+</html>
